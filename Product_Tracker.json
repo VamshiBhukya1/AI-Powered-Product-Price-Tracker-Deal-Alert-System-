@@ -1,0 +1,330 @@
+{
+  "name": "Product Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -528,
+        176
+      ],
+      "id": "1f732d44-014a-4fcf-b0c0-60851a604ee6",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1a47ed22-feb1-451b-951c-d3cf9360d173",
+              "leftValue": "={{$json.price}}",
+              "rightValue": "={{$('Get row(s) in sheet').item.json[\"Target Price\"]}}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3ad39da3-c682-467b-832d-f680744efaf4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "1735274679",
+        "text": "=🔥 Price Drop Alert!\n\n📱 Product: {{$json.title}}\n\n💰 Current Price: ₹{{$json.price}}\n\n🎯 Target Price: ₹{{$('Get row(s) in sheet').item.json[\"Target Price\"]}}\n\n⭐ Rating: {{$json.rating}} / 5\n\n🔗 Product Link:\n{{$json.url}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        0
+      ],
+      "id": "1d27f7cc-35ef-45bf-b84f-8d711f70ebec",
+      "name": "Send a text message",
+      "webhookId": "c1984210-7457-4c9a-b978-ad8ed82b90f6",
+      "credentials": {
+        "telegramApi": {
+          "id": "gLiFxo6sun8yHz62",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Actor tasks",
+        "operation": "Run task and get dataset",
+        "actorTaskId": {
+          "__rl": true,
+          "value": "0ZQztkgCiHNeAvGP1",
+          "mode": "list",
+          "cachedResultName": "Flipkart Scraper Task 1",
+          "cachedResultUrl": "https://console.apify.com/actors/tasks/0ZQztkgCiHNeAvGP1/input"
+        },
+        "useCustomBody": true,
+        "customBody": "={\n  \"mode\": \"search\",\n  \"searchQuery\": \"{{$json.Product}}\",\n  \"maxItems\": 1,\n  \"sortBy\": \"relevance\"\n}",
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        176
+      ],
+      "id": "f388204c-ff0f-48e8-9032-f010e07790ed",
+      "name": "Run task and get dataset",
+      "credentials": {
+        "apifyOAuth2Api": {
+          "id": "7ax0eu7WqchbUOWu",
+          "name": "Apify OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE",
+          "mode": "list",
+          "cachedResultName": "Price Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Product": "={{$('Get row(s) in sheet').item.json.Product}}",
+            "URL": "={{$('Get row(s) in sheet').item.json.URL}}",
+            "Target Price": "={{$('Get row(s) in sheet').item.json[\"Target Price\"]}}",
+            "Last Price": "={{$('Run task and get dataset').item.json.price}}",
+            "Alert Sent": "Yes",
+            "row_number": "={{$('Get row(s) in sheet').item.json.row_number}}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Target Price",
+              "displayName": "Target Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Price",
+              "displayName": "Last Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Alert Sent",
+              "displayName": "Alert Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        16
+      ],
+      "id": "1031cb85-3d5f-456c-bb70-9eb4e4d2e3e8",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AnOrNRJz53PonAwt",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE",
+          "mode": "list",
+          "cachedResultName": "Price Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -320,
+        176
+      ],
+      "id": "7ded49e9-0f8a-4a7e-9397-17c006b5cf67",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AnOrNRJz53PonAwt",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run task and get dataset": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Run task and get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": []
+    }
+  },
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

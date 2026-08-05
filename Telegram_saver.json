@@ -1,0 +1,508 @@
+{
+  "name": "Telegram saver",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        272
+      ],
+      "id": "c3c26183-091c-483e-937e-4f40fa896ae6",
+      "name": "Telegram Trigger",
+      "webhookId": "b2838b80-cd82-4b62-9c37-3f25a405910c",
+      "credentials": {
+        "telegramApi": {
+          "id": "gLiFxo6sun8yHz62",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const text = $json.message.text;\n\nconst product = text.match(/Product:\\s*(.+?)(?:\\n|$)/i)?.[1]?.trim() || \"\";\nconst url = text.match(/URL:\\s*(.+?)(?:\\n|$)/i)?.[1]?.trim() || \"\";\nconst targetPrice = Number(\n  text.match(/Target Price:\\s*(\\d+)/i)?.[1] || 0\n);\n\nreturn {\n  json: {\n    Product: product,\n    URL: url,\n    \"Target Price\": targetPrice,\n    \"Last Price\": \"\",\n    \"Alert Sent\": \"No\"\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "74ec6a31-b06d-446c-ac28-8d5540c5187e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE",
+          "mode": "list",
+          "cachedResultName": "Price Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Product": "={{$json.Product}}",
+            "URL": "={{$json.URL}}",
+            "Target Price": "={{$json[\"Target Price\"]}}",
+            "Alert Sent": "No"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Target Price",
+              "displayName": "Target Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Price",
+              "displayName": "Last Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alert Sent",
+              "displayName": "Alert Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        0
+      ],
+      "id": "ef67688b-cecb-4e73-bcee-27297dfd2ade",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AnOrNRJz53PonAwt",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{$('Telegram Trigger').item.json.message.chat.id}}",
+        "text": "=✅ Product Added Successfully!  📦 Product: {{$json.Product}}  🎯 Target Price: ₹{{$json[\"Target Price\"]}}  ⏰ I'll check the price every hour and notify you when the price drops.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "c0f5db5b-241b-4e57-9a3c-278125bdd724",
+      "name": "Send a text message",
+      "webhookId": "3314e849-3375-49c1-ae03-d6ce43da97eb",
+      "credentials": {
+        "telegramApi": {
+          "id": "gLiFxo6sun8yHz62",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.message.text}}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1d8b54bb-ff5d-41ae-9782-efa16bb2c66a"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "83e9390b-48ba-4063-b207-5f025d13b2a0",
+                    "leftValue": "={{$json.message.text}}",
+                    "rightValue": "/add",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "334f5c8f-ebad-40d0-97d7-6402d142a455",
+                    "leftValue": "={{$json.message.text}}",
+                    "rightValue": "/list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "72dd724a-c0d1-45aa-953b-0be292684acb",
+                    "leftValue": "={{$json.message.text}}",
+                    "rightValue": "/help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        208
+      ],
+      "id": "5c5347ce-3cd7-427b-9634-dbdb036db05a",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.message.chat.id}}",
+        "text": "👋 Welcome to DealAgent - AI Product Tracker!  I can track Flipkart product prices and notify you when the price drops.  Available Commands:  /add - Add a product /list - Show tracked products /help - Show help",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -224
+      ],
+      "id": "2ea3ff49-d495-43cf-b591-5834d72f5afa",
+      "name": "Send a text message1",
+      "webhookId": "157d40ff-0bec-4767-bc35-4dc4542c2772",
+      "credentials": {
+        "telegramApi": {
+          "id": "gLiFxo6sun8yHz62",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.message.chat.id}}",
+        "text": "📦 Send the product in this format:  Product: iPhone 16 URL: https://www.flipkart.com/... Target Price: 85000",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        288
+      ],
+      "id": "60871117-652d-4cb4-ac8d-2193d4f0a3b7",
+      "name": "Send a text message2",
+      "webhookId": "8a37bfa6-4f0b-4ed3-a58a-365960a7a585",
+      "credentials": {
+        "telegramApi": {
+          "id": "gLiFxo6sun8yHz62",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE",
+          "mode": "list",
+          "cachedResultName": "Price Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CPOH3JvtBBwG6R8fUtazUnfI400Xq0rP-voMPsGquXE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        176
+      ],
+      "id": "3113557d-0c88-4ee1-bd19-1ae81db56de7",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AnOrNRJz53PonAwt",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let message = \"📦 Tracked Products\\n\\n\";\n\nfor (const item of $input.all()) {\n  message += `📱 ${item.json.Product}\\n`;\n  message += `🎯 Target Price: ₹${item.json[\"Target Price\"]}\\n`;\n  message += `🔗 ${item.json.URL}\\n\\n`;\n}\n\nreturn [\n  {\n    json: {\n      text: message\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        457.14076401914167
+      ],
+      "id": "cd1e20a3-de6f-4f9f-aa73-8a5defcbc24a",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{$('Telegram Trigger').item.json.message.chat.id}}",
+        "text": "={{$json.text}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        464
+      ],
+      "id": "77242b2a-93c9-4bde-8004-2a1f6e425bbf",
+      "name": "Send a text message3",
+      "webhookId": "8c1ee8fc-2ecd-4348-ae3a-29224a3c12a4",
+      "credentials": {
+        "telegramApi": {
+          "id": "gLiFxo6sun8yHz62",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.message.chat.id}}",
+        "text": "🤖 Product Tracker Bot  Available Commands:  /start - Welcome message  /add - Add a new product  /list - Show all tracked products  /help - Show this help message  To add a product, send:  Product: Product Name URL: Flipkart Product URL Target Price: Price",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        592
+      ],
+      "id": "160ff569-6f83-4800-b10a-34c04bf58f7b",
+      "name": "Send a text message4",
+      "webhookId": "e10d170f-64f8-4355-adfc-2201d17a318b",
+      "credentials": {
+        "telegramApi": {
+          "id": "gLiFxo6sun8yHz62",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
